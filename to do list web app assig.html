@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To Do List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFFFFF;
+    --ink: #111111;
+    --ink-soft: #777777;
+    --line: #DDDDDD;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    min-height:100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+  }
+
+  button{ font-family: inherit; cursor: pointer; }
+  input{ font-family: inherit; }
+
+  .hidden{ display: none !important; }
+  .visually-hidden{
+    position:absolute; width:1px; height:1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+  }
+
+  button:focus-visible,
+  input:focus-visible{
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* ================= NAME SCREEN ================= */
+  #nameScreen{
+    min-height: 100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+
+  .name-card{
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+  }
+
+  .name-title{
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 20px;
+  }
+
+  #nameForm{
+    display:flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #nameForm input{
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: center;
+  }
+  #nameForm input:focus{ border-color: var(--ink); }
+
+  #nameForm button{
+    background: var(--ink);
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #nameForm button:hover{ background: #333333; }
+
+  /* ================= APP ================= */
+  #appScreen{
+    min-height: 100vh;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 20px 4px;
+  }
+
+  .greeting{ font-size: 16px; font-weight: 600; }
+
+  .change-name-btn{
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-decoration: underline;
+    padding: 4px;
+  }
+  .change-name-btn:hover{ color: var(--ink); }
+
+  .app-body{
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 20px 60px;
+  }
+
+  /* --- empty state --- */
+  .no-lists{
+    text-align: center;
+    padding: 50px 10px;
+  }
+
+  .no-lists p{
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin: 0 0 18px;
+  }
+
+  .plain-btn{
+    background: var(--ink);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-size: 20px;
+    line-height: 1;
+  }
+  .plain-btn:hover{ background: #333333; }
+
+  .new-list-form{
+    max-width: 260px;
+    margin: 0 auto;
+    display:flex;
+    gap: 8px;
+  }
+
+  .new-list-form input{
+    flex:1;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .new-list-form input:focus{ border-color: var(--ink); }
+
+  .new-list-form button{
+    background: var(--ink);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 4px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .new-list-form button:hover{ background: #333333; }
+
+  /* --- list tabs (plain, no active highlight styling) --- */
+  .list-tabs{
+    display:flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+
+  .list-tab{
+    background: none;
+    border: none;
+    padding: 2px 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .list-tab.active{
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .list-tab:hover{ color: var(--ink); }
+
+  .tab-add-btn{
+    background: none;
+    border: 1px solid var(--line);
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .tab-add-btn:hover{ border-color: var(--ink); }
+
+  .tab-add-form{ display:flex; align-items:center; gap: 6px; }
+  .tab-add-form input{
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--ink);
+    font-size: 13px;
+    width: 110px;
+  }
+
+  /* --- page --- */
+  .page-header{
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .page-title-row{ display:flex; align-items:center; gap: 8px; }
+  .page-title{ font-size: 17px; font-weight: 600; }
+
+  .delete-list-btn{
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-decoration: underline;
+    padding: 2px;
+  }
+  .delete-list-btn:hover{ color: var(--ink); }
+
+  .progress-count{ font-size: 13px; color: var(--ink-soft); }
+
+  /* --- add task --- */
+  .add-form{ display:flex; gap: 8px; margin-bottom: 16px; }
+
+  .add-form input{
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .add-form input:focus{ border-color: var(--ink); }
+
+  .add-btn{
+    background: var(--ink);
+    color: #FFFFFF;
+    border: none;
+    padding: 0 16px;
+    border-radius: 4px;
+    font-size: 18px;
+  }
+  .add-btn:hover{ background: #333333; }
+
+  /* --- task list --- */
+  ul.task-list{ list-style: none; margin: 0; padding: 0; }
+
+  .task-item{
+    display:flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .task-item:last-child{ border-bottom: none; }
+
+  .check-btn{
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    padding: 0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .check-btn svg{ width: 11px; height: 11px; opacity: 0; stroke: #fff; }
+
+  .task-item.done .check-btn{ background: var(--ink); }
+  .task-item.done .check-btn svg{ opacity: 1; }
+
+  .task-text{
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .task-item.done .task-text{ color: var(--ink-soft); }
+
+  .task-edit-input{
+    flex: 1;
+    padding: 5px 7px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .task-actions{ display:flex; gap: 10px; flex-shrink: 0; }
+
+  .text-btn{
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-decoration: underline;
+    padding: 2px;
+  }
+  .text-btn:hover{ color: var(--ink); }
+
+  .empty-tasks{
+    padding: 24px 0;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAME SCREEN ================= -->
+<div id="nameScreen">
+  <div class="name-card">
+    <p class="name-title">What's your name?</p>
+    <form id="nameForm">
+      <label for="nameInput" class="visually-hidden">Your name</label>
+      <input id="nameInput" type="text" autocomplete="given-name" required>
+      <button type="submit">Continue</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <span class="greeting" id="greeting"></span>
+    <button id="changeNameBtn" class="change-name-btn">Change name</button>
+  </header>
+
+  <main class="app-body">
+
+    <div class="no-lists" id="noLists">
+      <p>No lists yet. Add your first one.</p>
+      <button class="plain-btn" id="firstListBtn" aria-label="Add your first list">+</button>
+      <form class="new-list-form hidden" id="firstListForm">
+        <label for="firstListInput" class="visually-hidden">List name</label>
+        <input id="firstListInput" type="text" placeholder="List name" autocomplete="off">
+        <button type="submit">Add</button>
+      </form>
+    </div>
+
+    <div id="listApp" class="hidden">
+      <div class="list-tabs" id="listTabs" role="tablist" aria-label="Your lists"></div>
+
+      <section class="page">
+        <div class="page-header">
+          <div class="page-title-row">
+            <span class="page-title" id="pageTitle"></span>
+            <button class="delete-list-btn" id="deleteListBtn">Delete list</button>
+          </div>
+          <span class="progress-count" id="progressCount">0 / 0 done</span>
+        </div>
+
+        <form class="add-form" id="addForm">
+          <label for="taskInput" class="visually-hidden">Add an item</label>
+          <input id="taskInput" type="text" placeholder="Add an item…" autocomplete="off">
+          <button type="submit" class="add-btn" aria-label="Add item">+</button>
+        </form>
+
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty-tasks hidden" id="emptyTasks">Nothing on this list yet.</div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var NAME_KEY = "todo_name";
+
+  var state = {
+    categories: [],
+    activeCategory: null,
+    editingId: null
+  };
+
+  // ---------- storage helpers ----------
+  function getCategories(){
+    try { return JSON.parse(localStorage.getItem("todo_categories")) || []; }
+    catch(e){ return []; }
+  }
+  function saveCategories(cats){
+    localStorage.setItem("todo_categories", JSON.stringify(cats));
+  }
+  function tasksKey(catId){ return "todo_tasks_" + catId; }
+  function getTasks(catId){
+    try { return JSON.parse(localStorage.getItem(tasksKey(catId))) || []; }
+    catch(e){ return []; }
+  }
+  function saveTasks(catId, tasks){
+    localStorage.setItem(tasksKey(catId), JSON.stringify(tasks));
+  }
+  function deleteTasksFor(catId){
+    localStorage.removeItem(tasksKey(catId));
+  }
+  function uid(prefix){
+    return (prefix||"id") + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // ---------- DOM refs ----------
+  var nameScreen = document.getElementById("nameScreen");
+  var appScreen = document.getElementById("appScreen");
+  var nameForm = document.getElementById("nameForm");
+  var nameInput = document.getElementById("nameInput");
+  var greeting = document.getElementById("greeting");
+  var changeNameBtn = document.getElementById("changeNameBtn");
+
+  var noLists = document.getElementById("noLists");
+  var firstListBtn = document.getElementById("firstListBtn");
+  var firstListForm = document.getElementById("firstListForm");
+  var firstListInput = document.getElementById("firstListInput");
+
+  var listAppEl = document.getElementById("listApp");
+  var listTabs = document.getElementById("listTabs");
+  var pageTitle = document.getElementById("pageTitle");
+  var deleteListBtn = document.getElementById("deleteListBtn");
+  var addForm = document.getElementById("addForm");
+  var taskInput = document.getElementById("taskInput");
+  var taskList = document.getElementById("taskList");
+  var emptyTasks = document.getElementById("emptyTasks");
+  var progressCount = document.getElementById("progressCount");
+
+  // ---------- name / greeting ----------
+  nameForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = nameInput.value.trim();
+    if(!name) return;
+    localStorage.setItem(NAME_KEY, name);
+    enterApp(name);
+  });
+
+  changeNameBtn.addEventListener("click", function(){
+    appScreen.classList.add("hidden");
+    nameScreen.classList.remove("hidden");
+    nameInput.value = localStorage.getItem(NAME_KEY) || "";
+    nameInput.focus();
+  });
+
+  function enterApp(name){
+    greeting.textContent = "Hi, " + name;
+    nameScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+    state.categories = getCategories();
+    if(state.categories.length){
+      state.activeCategory = state.categories[0].id;
+      renderTabs();
+      showListApp();
+      renderTasks();
+    } else {
+      showNoLists();
+    }
+  }
+
+  // ---------- no-lists / first list ----------
+  function showNoLists(){
+    noLists.classList.remove("hidden");
+    listAppEl.classList.add("hidden");
+    firstListForm.classList.add("hidden");
+    firstListBtn.classList.remove("hidden");
+  }
+  function showListApp(){
+    noLists.classList.add("hidden");
+    listAppEl.classList.remove("hidden");
+  }
+
+  firstListBtn.addEventListener("click", function(){
+    firstListBtn.classList.add("hidden");
+    firstListForm.classList.remove("hidden");
+    firstListInput.focus();
+  });
+
+  firstListForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = firstListInput.value.trim();
+    if(!name) return;
+    addCategory(name);
+    firstListInput.value = "";
+  });
+
+  // ---------- categories ----------
+  function addCategory(name){
+    var cat = { id: uid("c"), label: name };
+    state.categories.push(cat);
+    saveCategories(state.categories);
+    state.activeCategory = cat.id;
+    renderTabs();
+    showListApp();
+    renderTasks();
+  }
+
+  function deleteCategory(catId){
+    state.categories = state.categories.filter(function(c){ return c.id !== catId; });
+    saveCategories(state.categories);
+    deleteTasksFor(catId);
+    if(state.categories.length){
+      state.activeCategory = state.categories[0].id;
+      renderTabs();
+      renderTasks();
+    } else {
+      state.activeCategory = null;
+      showNoLists();
+    }
+  }
+
+  function renderTabs(){
+    listTabs.innerHTML = "";
+    state.categories.forEach(function(cat){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "list-tab" + (cat.id === state.activeCategory ? " active" : "");
+      btn.textContent = cat.label;
+      btn.addEventListener("click", function(){
+        state.activeCategory = cat.id;
+        state.editingId = null;
+        renderTabs();
+        renderTasks();
+      });
+      listTabs.appendChild(btn);
+    });
+
+    var addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "tab-add-btn";
+    addBtn.setAttribute("aria-label", "Add a new list");
+    addBtn.textContent = "+";
+    addBtn.addEventListener("click", function(){ openTabAddForm(); });
+    listTabs.appendChild(addBtn);
+  }
+
+  function openTabAddForm(){
+    var form = document.createElement("form");
+    form.className = "tab-add-form";
+    form.innerHTML = '<input type="text" placeholder="List name" autocomplete="off">';
+    var lastBtn = listTabs.querySelector(".tab-add-btn");
+    listTabs.replaceChild(form, lastBtn);
+    var input = form.querySelector("input");
+    input.focus();
+
+    function finish(){ renderTabs(); }
+
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      var name = input.value.trim();
+      if(name){ addCategory(name); }
+      else { finish(); }
+    });
+    input.addEventListener("blur", function(){
+      setTimeout(function(){
+        if(document.activeElement !== input) finish();
+      }, 120);
+    });
+    input.addEventListener("keydown", function(e){
+      if(e.key === "Escape") finish();
+    });
+  }
+
+  deleteListBtn.addEventListener("click", function(){
+    var cat = state.categories.filter(function(c){ return c.id === state.activeCategory; })[0];
+    if(!cat) return;
+    var ok = window.confirm('Delete the "' + cat.label + '" list and everything on it?');
+    if(ok) deleteCategory(cat.id);
+  });
+
+  // ---------- render tasks ----------
+  function renderTasks(){
+    var cat = state.categories.filter(function(c){ return c.id === state.activeCategory; })[0];
+    if(!cat) return;
+    pageTitle.textContent = cat.label;
+
+    var tasks = getTasks(cat.id);
+    taskList.innerHTML = "";
+
+    if(tasks.length === 0){
+      emptyTasks.classList.remove("hidden");
+    } else {
+      emptyTasks.classList.add("hidden");
+      tasks.forEach(function(task){ taskList.appendChild(buildTaskRow(task)); });
+    }
+
+    var doneCount = tasks.filter(function(t){ return t.done; }).length;
+    progressCount.textContent = doneCount + " / " + tasks.length + " done";
+  }
+
+  function buildTaskRow(task){
+    var li = document.createElement("li");
+    li.className = "task-item" + (task.done ? " done" : "");
+
+    var checkBtn = document.createElement("button");
+    checkBtn.className = "check-btn";
+    checkBtn.type = "button";
+    checkBtn.setAttribute("aria-label", task.done ? "Mark as not done" : "Mark as done");
+    checkBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>';
+    checkBtn.addEventListener("click", function(){ toggleDone(task.id); });
+    li.appendChild(checkBtn);
+
+    if(state.editingId === task.id){
+      var editInput = document.createElement("input");
+      editInput.className = "task-edit-input";
+      editInput.type = "text";
+      editInput.value = task.text;
+      li.appendChild(editInput);
+
+      var actions = document.createElement("div");
+      actions.className = "task-actions";
+      var saveBtn = makeTextBtn("Save", function(){ commitEdit(task.id, editInput.value); });
+      var cancelBtn = makeTextBtn("Cancel", function(){ state.editingId = null; renderTasks(); });
+      actions.appendChild(saveBtn);
+      actions.appendChild(cancelBtn);
+      li.appendChild(actions);
+
+      setTimeout(function(){ editInput.focus(); editInput.select(); }, 0);
+      editInput.addEventListener("keydown", function(e){
+        if(e.key === "Enter") commitEdit(task.id, editInput.value);
+        if(e.key === "Escape"){ state.editingId = null; renderTasks(); }
+      });
+    } else {
+      var textSpan = document.createElement("span");
+      textSpan.className = "task-text";
+      textSpan.textContent = task.text;
+      li.appendChild(textSpan);
+
+      var actions2 = document.createElement("div");
+      actions2.className = "task-actions";
+      var editBtn = makeTextBtn("Edit", function(){ state.editingId = task.id; renderTasks(); });
+      var deleteBtn = makeTextBtn("Delete", function(){ deleteTask(task.id); });
+      actions2.appendChild(editBtn);
+      actions2.appendChild(deleteBtn);
+      li.appendChild(actions2);
+    }
+
+    return li;
+  }
+
+  function makeTextBtn(label, onClick){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "text-btn";
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  // ---------- task actions ----------
+  function addTask(text){
+    text = text.trim();
+    if(!text || !state.activeCategory) return;
+    var tasks = getTasks(state.activeCategory);
+    tasks.push({ id: uid("t"), text: text, done: false });
+    saveTasks(state.activeCategory, tasks);
+    renderTasks();
+  }
+
+  function toggleDone(id){
+    var tasks = getTasks(state.activeCategory);
+    tasks = tasks.map(function(t){ if(t.id === id) t.done = !t.done; return t; });
+    saveTasks(state.activeCategory, tasks);
+    renderTasks();
+  }
+
+  function deleteTask(id){
+    var tasks = getTasks(state.activeCategory);
+    tasks = tasks.filter(function(t){ return t.id !== id; });
+    saveTasks(state.activeCategory, tasks);
+    renderTasks();
+  }
+
+  function commitEdit(id, newText){
+    newText = newText.trim();
+    var tasks = getTasks(state.activeCategory);
+    if(!newText){
+      tasks = tasks.filter(function(t){ return t.id !== id; });
+    } else {
+      tasks = tasks.map(function(t){ if(t.id === id) t.text = newText; return t; });
+    }
+    saveTasks(state.activeCategory, tasks);
+    state.editingId = null;
+    renderTasks();
+  }
+
+  addForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    addTask(taskInput.value);
+    taskInput.value = "";
+    taskInput.focus();
+  });
+
+  // ---------- restore on load ----------
+  (function restore(){
+    var name = localStorage.getItem(NAME_KEY);
+    if(name){
+      enterApp(name);
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
